@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy birthday to kukkik</title>
+  <style>
+    body {
+      margin: 0;
+      background-image: url('https://uploads.onecompiler.io/43tnhnetr/43wkycmws/%E0%B8%AA.jpg');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .cake-container {
+      position: relative;
+      width: 220px;
+      height: 200px;
+      cursor: pointer;
+      transition: opacity 2s ease;
+    }
+    .cake {
+      width: 220px;
+      height: 120px;
+      background: #ff99cc;
+      border-radius: 0 0 100px 100px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+    .candle {
+      width: 10px;
+      height: 50px;
+      background: #fff;
+      border-radius: 3px;
+      position: absolute;
+      bottom: 120px;
+      opacity: 0;
+      transform: translateY(-30px);
+      transition: all 1s ease;
+    }
+    .candle.lit {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .flame {
+      width: 12px;
+      height: 18px;
+      background: radial-gradient(circle, yellow 40%, orange 70%, transparent 80%);
+      border-radius: 50%;
+      position: absolute;
+      top: -18px;
+      left: -1px;
+      animation: flicker 0.3s infinite;
+    }
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(5deg); }
+      100% { transform: scale(1) rotate(-5deg); }
+    }
+    .message-box {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: #d6336c;
+      opacity: 0;
+      transition: opacity 2s ease;
+      max-width: 90%;
+      line-height: 1.6;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 15px;
+      padding: 20px 25px;
+      border: 2px solid #ff99cc;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      white-space: pre-line;
+    }
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      pointer-events: none;
+      animation-name: fall;
+      animation-timing-function: linear;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) translateX(0); opacity: 0.8; }
+      100% { transform: translateY(110vh) translateX(20px); opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cake-container" id="cakeContainer">
+    <div class="cake"></div>
+    <div class="candle" style="left: 20px;"></div>
+    <div class="candle" style="left: 65px;"></div>
+    <div class="candle" style="left: 105px;"></div>
+    <div class="candle" style="left: 145px;"></div>
+    <div class="candle" style="left: 185px;"></div>
+  </div>
+  <div class="message-box" id="messageBox"></div>
+
+  <script>
+    const cakeContainer = document.getElementById('cakeContainer');
+    const candles = document.querySelectorAll('.candle');
+    const messageBox = document.getElementById('messageBox');
+    let clickCount = 0;
+    let audioCtx, isPlaying = false;
+
+    cakeContainer.addEventListener('click', () => {
+      clickCount++;
+      if (clickCount === 1) {
+        candles.forEach((candle, index) => {
+          setTimeout(() => {
+            candle.classList.add('lit');
+            const flame = document.createElement('div');
+            flame.classList.add('flame');
+            candle.appendChild(flame);
+          }, index * 500);
+        });
+      } else if (clickCount === 2) {
+        cakeContainer.style.opacity = 0;
+        setTimeout(() => {
+          cakeContainer.style.display = "none";
+          createSnow();
+          if (!isPlaying) playSongLoop();
+          showMessage();
+        }, 2000);
+      }
+    });
+
+    function showMessage() {
+      messageBox.innerText = "Happy birthday to you na kik";
+      messageBox.style.opacity = 1;
+      setTimeout(() => {
+        messageBox.style.opacity = 0;
+        setTimeout(() => {
+          messageBox.innerText = `ขอให้เป็นปีที่ดีมีแต่ความสุขล้นๆ ยิ้มๆเยอะๆ
+มีเรื่องให้สุขใจ ทำอะไรก็ขอให้ได้ทำอย่างที่สมหวัง
+สมปรารถนาทุกอย่าง พีคอยดูความสำเร็จของกิ๊กนะ
+ยินดีกับทุกการเติบโต วันนี้เติบโตเป็นผู้ใหญ่แล้วอีก1ปี
+เก่งมากๆ แฮปๆน้ากิ๊ก🎂🤗`;
+          messageBox.style.opacity = 1;
+        }, 2000);
+      }, 4000);
+    }
+
+    function playSongLoop() {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [
+        {freq: 264, duration: 400}, {freq: 264, duration: 400}, {freq: 297, duration: 800},
+        {freq: 264, duration: 800}, {freq: 352, duration: 800}, {freq: 330, duration: 1600},
+        {freq: 264, duration: 400}, {freq: 264, duration: 400}, {freq: 297, duration: 800},
+        {freq: 264, duration: 800}, {freq: 396, duration: 800}, {freq: 352, duration: 1600},
+      ];
+      isPlaying = true;
+
+      function playNotes(startTime = 0) {
+        let time = audioCtx.currentTime + startTime;
+        notes.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.freq, time);
+          gainNode.gain.setValueAtTime(0.1, time);
+          osc.start(time);
+          osc.stop(time + n.duration / 1000);
+          time += n.duration / 1000;
+        });
+        setTimeout(() => playNotes(), notes.reduce((a,b)=>a+b.duration,0));
+      }
+      playNotes();
+    }
+
+    function createSnow() {
+      setInterval(() => {
+        const snowflake = document.createElement('div');
+        snowflake.classList.add('snowflake');
+        snowflake.style.left = Math.random() * window.innerWidth + 'px';
+        snowflake.style.width = 5 + Math.random() * 10 + 'px';
+        snowflake.style.height = snowflake.style.width;
+        snowflake.style.animationDuration = 5 + Math.random() * 5 + 's';
+        document.body.appendChild(snowflake);
+        setTimeout(() => snowflake.remove(), 10000);
+      }, 200);
+    }
+  </script>
+</body>
+</html>
